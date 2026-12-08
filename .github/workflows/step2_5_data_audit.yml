@@ -1,0 +1,45 @@
+name: Step 2.5-A Historical Data Availability Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_limit:
+        description: "Stratified sample size (4-20)"
+        required: false
+        type: number
+        default: 16
+
+permissions:
+  contents: read
+
+jobs:
+  step2-5-data-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python3 -m pip install requests
+
+      - name: Run Step 2.5-A historical data availability audit
+        env:
+          SAMPLE_LIMIT: ${{ inputs.sample_limit }}
+        run: python3 run_step2_5_data_audit.py
+
+      - name: Upload Step 2.5-A data audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step2-5-data-audit-report
+          path: |
+            step2_5_data_audit.md
+            step2_5_data_audit.json
+          retention-days: 14
