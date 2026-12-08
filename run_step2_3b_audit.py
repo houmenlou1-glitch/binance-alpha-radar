@@ -2,6 +2,7 @@
 """
 Binance Alpha 100X Early Radar — Step 2.3-B Read-Only Live Concentration Screening Audit
 Read-only, public endpoints only, zero secrets, zero trading permissions.
+Includes sanitized Solana GoPlus holders schema diagnostics (no raw addresses logged).
 """
 
 from __future__ import annotations
@@ -9,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 import time
-import uuid
 from collections import Counter, defaultdict
 from dataclasses import asdict
 from typing import Any, Dict, List
@@ -29,9 +29,104 @@ from radar.ingestion import (
     validate_goplus_structure,
 )
 from radar.models import FieldProvenance, TokenSnapshot
-from radar.risk_concentration import ConcentrationConfig, assess_concentration
+from radar.risk_concentration import ConcentrationConfig, _BASE58_MAP, assess_concentration
 
 CHAIN_FAMILIES = ("BSC", "Solana", "Base", "Ethereum")
+_CANDIDATE_ADDR_KEYS = ("address", "account", "token_account", "owner", "holder")
+
+
+def _probe_base58(val: Any) -> Dict[str, Any]:
+    if not isinstance(val, str):
+        return {"is_str": False, "str_len": None, "base58_decode_ok": False, "decoded_bytes_len": None}
+    s = val.strip()
+    n = 0
+    for ch in s:
+        digit = _BASE58_MAP.get(ch)
+        if digit is None:
+            return {"is_str": True, "str_len": len(s), "base58_decode_ok": False, "decoded_bytes_len": None}
+        n = n * 58 + digit
+    leading_zeros = 0
+    for ch in s:
+        if ch == "1":
+            leading_zeros += 1
+        else:
+            break
+    raw = n.to_bytes((n.bit_length() + 7) // 8, "big") if n > 0 else b""
+    decoded = (b"\x00" * leading_zeros) + raw
+    return {"is_str": True, "str_len": len(s), "base58_decode_ok": True, "decoded_bytes_len": len(decoded)}
+
+
+def inspect_solana_holders_schema(goplus_raw: Any, goplus_status: str) -> Dict[str, Any]:
+    """
+    Sanitized read-only diagnostic for Solana GoPlus holders[0] schema.
+    NEVER records raw wallet addresses, token accounts, keys, or raw address strings.
+    """
+    if goplus_status not in ("OK", "INCOMPLETE"):
+        return {
+            "diagnostic_status": "API_FAILED_OR_UNAVAILABLE",
+            "goplus_status": goplus_status,
+            "holders_count": 0,
+            "entry0_keys": [],
+            "entry0_field_types": {},
+            "candidate_address_fields": {},
+            "address_check_outcome": "API_FAILED_OR_UNAVAILABLE",
+        }
+
+    holders = goplus_raw.get("holders") if isinstance(goplus_raw, dict) else None
+    if not isinstance(holders, list) or len(holders) == 0:
+        return {
+            "diagnostic_status": "MISSING_OR_EMPTY_HOLDERS",
+            "goplus_status": goplus_status,
+            "holders_count": 0,
+            "entry0_keys": [],
+            "entry0_field_types": {},
+            "candidate_address_fields": {},
+            "address_check_outcome": "MISSING_OR_EMPTY_HOLDERS",
+        }
+
+    entry0 = holders[0]
+    if not isinstance(entry0, dict):
+        return {
+            "diagnostic_status": "NON_DICT_HOLDER_ENTRY",
+            "goplus_status": goplus_status,
+            "holders_count": len(holders),
+            "entry0_keys": [],
+            "entry0_field_types": {"_entry0": type(entry0).__name__},
+            "candidate_address_fields": {},
+            "address_check_outcome": "NON_DICT_HOLDER_ENTRY",
+        }
+
+    keys_sorted = sorted(str(k) for k in entry0.keys())
+    field_types = {str(k): type(v).__name__ for k, v in entry0.items()}
+
+    candidate_info: Dict[str, Any] = {}
+    for k, v in entry0.items():
+        ks = str(k)
+        if ks in _CANDIDATE_ADDR_KEYS or (isinstance(v, str) and len(v.strip()) >= 20):
+            candidate_info[ks] = _probe_base58(v)
+
+    if "address" not in entry0:
+        outcome = "MISSING_ADDRESS_FIELD"
+    elif not isinstance(entry0.get("address"), str):
+        outcome = "NON_STRING_ADDRESS_FIELD"
+    else:
+        probe = candidate_info.get("address") or _probe_base58(entry0.get("address"))
+        if not probe["base58_decode_ok"]:
+            outcome = "BASE58_DECODE_FAILED"
+        elif probe["decoded_bytes_len"] != 32:
+            outcome = "DECODED_LEN_NOT_32"
+        else:
+            outcome = "VALID_32BYTE_BASE58"
+
+    return {
+        "diagnostic_status": "OK",
+        "goplus_status": goplus_status,
+        "holders_count": len(holders),
+        "entry0_keys": keys_sorted,
+        "entry0_field_types": field_types,
+        "candidate_address_fields": candidate_info,
+        "address_check_outcome": outcome,
+    }
 
 
 def parse_sample_limit() -> int:
@@ -88,6 +183,7 @@ def main() -> int:
     level_counts = Counter()
     divergence_count = 0
     rows_out = []
+    solana_diagnostics = []
 
     d_url = "https://web3.binance.com/bapi/defi/v4/public/wallet-direct/buw/wallet/market/token/dynamic/info"
     for s in samples:
@@ -186,6 +282,12 @@ def main() -> int:
             s.goplus_status = "UNSUPPORTED_CHAIN"
         time.sleep(3.1)
 
+        if s.chain_family == "Solana":
+            diag = inspect_solana_holders_schema(s.goplus_raw, s.goplus_status)
+            diag["symbol"] = s.symbol
+            diag["alpha_id"] = s.alpha_id
+            solana_diagnostics.append(diag)
+
         assess = assess_concentration(s, cfg, now_utc=utc_now_str())
         level_counts[assess.overall_level] += 1
         if "CONCENTRATION_HOLDER_COUNT_DIVERGENCE" in assess.risk_flags:
@@ -219,6 +321,7 @@ def main() -> int:
         "telemetry": dict(telemetry),
         "overall_level_distribution": dict(level_counts),
         "holder_divergence_count": divergence_count,
+        "solana_diagnostics": solana_diagnostics,
         "tokens": rows_out,
     }
     with open("step2_3b_live_audit.json", "w", encoding="utf-8") as f:
@@ -241,6 +344,19 @@ def main() -> int:
         miss_str = ", ".join(r["missing_evidence"]) if r["missing_evidence"] else "-"
         lines.append(
             f"| {r['chain_family']} | `{r['symbol']}` | {r['overall_level']} | {r['check_coverage_pct']:.0f}% | {h_str} | {d_str} | {gp_str} | {flags_str} | {miss_str} |"
+        )
+
+    lines.extend([
+        "",
+        "## Solana Holders Schema Diagnostics (Sanitized — No Raw Addresses)",
+        "| Symbol | GoPlus Status | Holders# | Outcome | entry0_keys | Candidate Address Fields (Len / Decode) |",
+        "| --- | --- | ---: | --- | --- | --- |",
+    ])
+    for d in solana_diagnostics:
+        keys_str = ", ".join(d["entry0_keys"]) if d["entry0_keys"] else "-"
+        cand_str = json.dumps(d["candidate_address_fields"], ensure_ascii=False) if d["candidate_address_fields"] else "-"
+        lines.append(
+            f"| `{d['symbol']}` | {d['goplus_status']} | {d['holders_count']} | {d['address_check_outcome']} | `{keys_str}` | `{cand_str}` |"
         )
 
     md_text = "\n".join(lines) + "\n"
