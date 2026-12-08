@@ -80,6 +80,7 @@ class TokenSnapshot:
     # GoPlus security (EVM vs Solana native)
     # "OK" | "INCOMPLETE" | "RATE_LIMITED_429" | "HTTP_ERROR" | "API_ERROR" | "UNSUPPORTED_CHAIN" | "NO_MATCHING_CONTRACT" | "MISSING_NA"
     goplus_status: str = "MISSING_NA"
+    goplus_fetched_at_utc: Optional[str] = None
     goplus_raw: Dict[str, Any] = field(default_factory=dict)
 
     # Optional narrative / external activity signal (excluded from denominator if MISSING_NA)
