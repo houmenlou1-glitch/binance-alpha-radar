@@ -4,7 +4,7 @@ Binance Alpha 100X Early Radar — Step 2.5-A Historical Data Availability Audit
 Read-only, public endpoints only, zero secrets, zero trading permissions.
 
 Audits real historical depth & lookahead boundaries across BSC, Solana, Base, and Ethereum
-BEFORE building the backtest engine.
+using frozen ingestion intervals ("1h" and "4h") BEFORE building the backtest engine.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ from radar.ingestion import (
 from radar.models import TokenSnapshot
 
 CHAIN_FAMILIES = ("BSC", "Solana", "Base", "Ethereum")
+AUDIT_INTERVALS = ("1h", "4h")
 
 
 def parse_sample_limit() -> int:
@@ -122,18 +123,18 @@ def main() -> int:
             telemetry["other_err"] += 1
         time.sleep(0.20)
 
-        rows_1d, meta_1d = fetch_alpha_klines_with_fallback(s.alpha_id, "1d", limit=180, now_ms=now_ms)
-        telemetry["total_requests"] += 1 + meta_1d.fallback_attempts
-        if meta_1d.http_status == 200:
+        rows_4h, meta_4h = fetch_alpha_klines_with_fallback(s.alpha_id, "4h", limit=500, now_ms=now_ms)
+        telemetry["total_requests"] += 1 + meta_4h.fallback_attempts
+        if meta_4h.http_status == 200:
             telemetry["http_200_ok"] += 1
-        elif meta_1d.http_status == 429:
+        elif meta_4h.http_status == 429:
             telemetry["http_429"] += 1
         else:
             telemetry["other_err"] += 1
         time.sleep(0.20)
 
         d1h = summarize_kline_depth(rows_1h, now_ms)
-        d1d = summarize_kline_depth(rows_1d, now_ms)
+        d4h = summarize_kline_depth(rows_4h, now_ms)
         token_rows.append({
             "alpha_id": s.alpha_id,
             "symbol": s.symbol,
@@ -141,9 +142,9 @@ def main() -> int:
             "kline_1h_quote": meta_1h.final_quote,
             "kline_1h_passed": meta_1h.quality_passed,
             "kline_1h_depth": d1h,
-            "kline_1d_quote": meta_1d.final_quote,
-            "kline_1d_passed": meta_1d.quality_passed,
-            "kline_1d_depth": d1d,
+            "kline_4h_quote": meta_4h.final_quote,
+            "kline_4h_passed": meta_4h.quality_passed,
+            "kline_4h_depth": d4h,
         })
 
     report = {
@@ -166,15 +167,15 @@ def main() -> int:
         f"- Tested at: `{report['tested_at_utc']}` | Spec: `{spec_cfg.config_version}` (`{spec_cfg.config_hash()}`)",
         f"- Samples: `{len(token_rows)}` (`{dict(per_chain_counts)}`) | Telemetry: `{dict(telemetry)}`",
         "",
-        "| Symbol | Chain | 1h Closed Candles | 1h Span (h) | 1d Closed Candles | 1d Span (d) |",
+        "| Symbol | Chain | 1h Closed Candles | 1h Span (h) | 4h Closed Candles | 4h Span (d) |",
         "|---|---|---:|---:|---:|---:|",
     ]
     for r in token_rows:
         d1h = r["kline_1h_depth"]
-        d1d = r["kline_1d_depth"]
-        span_d = round(d1d["span_hours"] / 24.0, 1)
+        d4h = r["kline_4h_depth"]
+        span_d = round(d4h["span_hours"] / 24.0, 1)
         lines.append(
-            f"| {r['symbol']} | {r['chain_family']} | {d1h['closed_count']} | {d1h['span_hours']} | {d1d['closed_count']} | {span_d} |"
+            f"| {r['symbol']} | {r['chain_family']} | {d1h['closed_count']} | {d1h['span_hours']} | {d4h['closed_count']} | {span_d} |"
         )
     with open("step2_5_data_audit.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
