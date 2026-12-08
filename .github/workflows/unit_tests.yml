@@ -1,0 +1,60 @@
+name: Unit Tests & Syntax Gate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python3 -m pip install requests
+
+      - name: Run py_compile and full unittest suite
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            echo "=== [1/2] Syntax Gate: py_compile ==="
+            if ! python3 -m py_compile radar/*.py tests/*.py 2>&1; then
+              echo "[FAIL] py_compile syntax check failed; skipping unittest."
+              exit 1
+            fi
+            echo "[PASS] py_compile syntax check passed."
+            echo ""
+            echo "=== [2/2] Unit Tests: unittest discover ==="
+            if ! python3 -m unittest discover -s tests -v 2>&1; then
+              echo "[FAIL] unittest suite failed."
+              exit 1
+            fi
+            echo "[PASS] unittest suite passed."
+          } | tee unit_test_output.txt
+
+      - name: Write summary
+        if: always()
+        shell: bash
+        run: |
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat unit_test_output.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test output artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-output
+          path: unit_test_output.txt
+          retention-days: 14
