@@ -299,5 +299,71 @@ class TestStep23BConcentration(unittest.TestCase):
         self.assertIsNone(loaded.get("goplus_fetched_at_utc"))
 
 
+
+    def test_solana_real_goplus_account_schema_and_evm_isolation(self):
+        # 1. Real Solana GoPlus schema uses `account` + `token_account` (no `address` key)
+        snap_sol = build_base_snapshot(_base_raw(chain_id="CT_501"), "2026-12-08 12:00:00 UTC")
+        snap_sol.contract_address = "So11111111111111111111111111111111111111112"
+        _attach_healthy_concentration(snap_sol)
+        snap_sol.goplus_raw["holders"] = [
+            {
+                "account": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+                "token_account": "11111111111111111111111111111111",
+                "balance": "1000",
+                "percent": "0.10",
+                "is_locked": 0,
+                "locked_detail": [],
+                "tag": "",
+            },
+            {
+                "account": "4vj9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+                "token_account": "So11111111111111111111111111111111111111112",
+                "balance": "500",
+                "percent": "0.05",
+                "is_locked": 0,
+                "locked_detail": [],
+                "tag": "",
+            },
+        ]
+        res_sol = assess_concentration(snap_sol, ConcentrationConfig())
+        self.assertEqual(res_sol.overall_level, "LOW_RISK")
+        top_sol = [s for s in res_sol.signals if s.check_name == "top_holders_concentration"][0]
+        self.assertEqual(top_sol.observed_value["unlocked_eoa_top10_pct"], 15.0)
+
+        # 2. Duplicate Solana `account` with different `token_account`s -> UNKNOWN (duplicate_goplus_holder_address)
+        snap_dup = build_base_snapshot(_base_raw(chain_id="CT_501"), "2026-12-08 12:00:00 UTC")
+        snap_dup.contract_address = "So11111111111111111111111111111111111111112"
+        _attach_healthy_concentration(snap_dup)
+        snap_dup.goplus_raw["holders"] = [
+            {"account": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi", "token_account": "11111111111111111111111111111111", "percent": "0.10"},
+            {"account": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi", "token_account": "So11111111111111111111111111111111111111112", "percent": "0.05"},
+        ]
+        res_dup = assess_concentration(snap_dup, ConcentrationConfig())
+        top_dup = [s for s in res_dup.signals if s.check_name == "top_holders_concentration"][0]
+        self.assertEqual(top_dup.level, "UNKNOWN")
+        self.assertEqual(top_dup.reason, "duplicate_goplus_holder_address")
+
+        # 3. Invalid Solana `account` does NOT fall back to `token_account`
+        snap_bad = build_base_snapshot(_base_raw(chain_id="CT_501"), "2026-12-08 12:00:00 UTC")
+        snap_bad.contract_address = "So11111111111111111111111111111111111111112"
+        _attach_healthy_concentration(snap_bad)
+        snap_bad.goplus_raw["holders"] = [
+            {"account": "bad_0OIl", "token_account": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi", "percent": "0.10"},
+        ]
+        res_bad = assess_concentration(snap_bad, ConcentrationConfig())
+        top_bad = [s for s in res_bad.signals if s.check_name == "top_holders_concentration"][0]
+        self.assertEqual(top_bad.level, "UNKNOWN")
+        self.assertEqual(top_bad.reason, "invalid_goplus_holder_address")
+
+        # 4. EVM (BSC) strictly requires `address` and must NOT accept `account`
+        snap_evm = build_base_snapshot(_base_raw(chain_id="56"), "2026-12-08 12:00:00 UTC")
+        _attach_healthy_concentration(snap_evm)
+        snap_evm.goplus_raw["holders"] = [{"account": _evm_addr(1), "percent": "0.05"}]
+        res_evm = assess_concentration(snap_evm, ConcentrationConfig())
+        top_evm = [s for s in res_evm.signals if s.check_name == "top_holders_concentration"][0]
+        self.assertEqual(top_evm.level, "UNKNOWN")
+        self.assertEqual(top_evm.reason, "invalid_goplus_holder_address")
+
+
 if __name__ == "__main__":
     unittest.main()
