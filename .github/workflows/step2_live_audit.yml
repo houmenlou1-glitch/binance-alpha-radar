@@ -1,0 +1,48 @@
+name: Step 2.1 / 2.2 Live Read-Only Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_limit:
+        description: "Stratified sample size (1-20)"
+        required: false
+        type: number
+        default: 12
+
+permissions:
+  contents: read
+
+jobs:
+  step2-live-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install requests
+
+      - name: Run Step 2.1 / 2.2 unit tests
+        run: python -m unittest discover -s tests -p "test_step2_1_2_2.py" -v
+
+      - name: Run Step 2.1 / 2.2 live read-only audit
+        env:
+          SAMPLE_LIMIT: ${{ inputs.sample_limit }}
+        run: python run_step2_audit.py
+
+      - name: Upload live audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step2-live-audit-report
+          path: |
+            step2_live_audit.md
+            step2_live_audit.json
+          retention-days: 14
