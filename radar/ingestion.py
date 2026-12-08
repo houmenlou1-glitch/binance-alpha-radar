@@ -311,6 +311,7 @@ def validate_klines(
     else:
         gap_rate = (missing_candles / expected_candles) if expected_candles > 0 else 0.0
 
+    # Note: "fresh" is evaluated against the latest candle's open_time (last_ts), not close_time.
     age_ms = (now_ms - last_ts) if last_ts is not None else None
     fresh = (
         ts_ms_ok
@@ -401,6 +402,9 @@ def fetch_alpha_klines_with_fallback(
     if isinstance(req_min, bool) or not isinstance(req_min, int) or req_min <= 0:
         raise ValueError(f"min_candles must be a positive int, got {req_min!r}")
 
+    if now_ms is not None:
+        if isinstance(now_ms, bool) or not isinstance(now_ms, int) or now_ms <= 0:
+            raise ValueError(f"now_ms must be a positive int timestamp, got {now_ms!r}")
     req_now = now_ms if now_ms is not None else int(time.time() * 1000)
     k_url = "https://www.binance.com/bapi/defi/v1/public/alpha-trade/klines"
     usdt_sym = normalize_alpha_pair(alpha_id, "USDT")
@@ -513,6 +517,7 @@ def apply_dexscreener_pool_to_snapshot(
     - Requires snap.alpha_liquidity.status == "OK" before using Alpha liquidity.
     - Separates txns.m5=(0,0) + missing volume.m5 (ZERO_ACTIVITY) from MISSING_NA / API_ERROR / RATE_LIMITED_429.
     """
+    snap.ds_fetched_at_utc = fetched_at
     alpha_liq = to_float(snap.alpha_liquidity.value) if snap.alpha_liquidity.status == "OK" else None
 
     if not batch_ok:
@@ -596,17 +601,20 @@ def apply_dexscreener_pool_to_snapshot(
 
     if alpha_liq is not None and alpha_liq > 0 and liq_v is not None and liq_v > 0:
         ratio = liq_v / alpha_liq
-        snap.ds_vs_alpha_liq_ratio = round(ratio, 4)
-        if snap.chain_family == "BSC" and ratio < BSC_SMALL_POOL_RATIO_THRESHOLD:
-            snap.bsc_small_pool_anomalous = True
-            snap.effective_liquidity = FieldProvenance(
-                alpha_liq,
-                "binance_alpha.liquidity",
-                "OK",
-                snap.alpha_liquidity.fetched_at_utc,
-                note=f"BSC DS batch small-pool anomaly (ratio={ratio:.3f} < {BSC_SMALL_POOL_RATIO_THRESHOLD})",
-            )
-            return
+        if math.isfinite(ratio):
+            snap.ds_vs_alpha_liq_ratio = round(ratio, 4)
+            if snap.chain_family == "BSC" and ratio < BSC_SMALL_POOL_RATIO_THRESHOLD:
+                snap.bsc_small_pool_anomalous = True
+                snap.effective_liquidity = FieldProvenance(
+                    alpha_liq,
+                    "binance_alpha.liquidity",
+                    "OK",
+                    snap.alpha_liquidity.fetched_at_utc,
+                    note=f"BSC DS batch small-pool anomaly (ratio={ratio:.3f} < {BSC_SMALL_POOL_RATIO_THRESHOLD})",
+                )
+                return
+        else:
+            snap.ds_vs_alpha_liq_ratio = None
 
     if alpha_liq is not None and alpha_liq > 0:
         snap.effective_liquidity = snap.alpha_liquidity

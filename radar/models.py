@@ -57,6 +57,7 @@ class TokenSnapshot:
     # DexScreener on-chain pool fields
     # "OK" | "INVALID_POOL" | "NO_POOL" | "API_ERROR" | "RATE_LIMITED_429" | "MISSING_NA"
     ds_status: str = "MISSING_NA"
+    ds_fetched_at_utc: Optional[str] = None
     ds_pool_address: Optional[str] = None
     ds_liquidity_usd: Optional[FieldProvenance] = None
     ds_volume_m5: Optional[FieldProvenance] = None
