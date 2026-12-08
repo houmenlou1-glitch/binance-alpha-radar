@@ -189,7 +189,9 @@ def main() -> int:
             s.web3_audit_status = "API_ERROR"
         time.sleep(0.20)
 
-        # GoPlus
+        # GoPlus (clear any prior GoPlus payload/timestamp before fetching)
+        s.goplus_raw = {}
+        s.goplus_fetched_at_utc = None
         if s.chain_id in EVM_CHAIN_IDS:
             gp_url = f"https://api.gopluslabs.io/api/v1/token_security/{s.chain_id}"
             try:
@@ -211,6 +213,7 @@ def main() -> int:
                             s.goplus_status = "NO_MATCHING_CONTRACT"
                         else:
                             s.goplus_raw = entry
+                            s.goplus_fetched_at_utc = utc_now_str()
                             gp_ok, _ = validate_goplus_structure(s.chain_id, entry)
                             s.goplus_status = "OK" if gp_ok else "INCOMPLETE"
             except Exception:
@@ -235,6 +238,7 @@ def main() -> int:
                             s.goplus_status = "NO_MATCHING_CONTRACT"
                         else:
                             s.goplus_raw = entry
+                            s.goplus_fetched_at_utc = utc_now_str()
                             gp_ok, _ = validate_goplus_structure(s.chain_id, entry)
                             s.goplus_status = "OK" if gp_ok else "INCOMPLETE"
             except Exception:
