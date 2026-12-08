@@ -1,0 +1,37 @@
+name: Step 2.4 Read-Only Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  step2-4-read-only-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python3 -m pip install requests
+
+      - name: Run Step 2.4 read-only mock drill
+        run: python3 run_step2_4_audit.py
+
+      - name: Upload Step 2.4 read-only audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step2-4-read-only-audit-report
+          path: |
+            step2_4_read_only_audit.md
+            step2_4_read_only_audit.json
+          retention-days: 14
