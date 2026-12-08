@@ -208,6 +208,17 @@ def _decode_base58_32bytes(addr: str) -> Optional[bytes]:
     return decoded if len(decoded) == 32 else None
 
 
+def _extract_holder_address(entry: Dict[str, Any], chain_family: str) -> Any:
+    """
+    Extract holder identity field by chain schema:
+    - EVM (BSC/Base/Ethereum): strictly `address`
+    - Solana GoPlus token_security: `account` (owner wallet), falling back to `address` only if `account` key is absent
+    """
+    if chain_family == "Solana":
+        return entry.get("account") if "account" in entry else entry.get("address")
+    return entry.get("address")
+
+
 def _normalize_holder_address(raw_addr: Any, chain_family: str) -> Optional[str]:
     if chain_family not in SUPPORTED_CHAINS:
         return None
@@ -472,7 +483,7 @@ def assess_concentration(
             if not isinstance(entry, dict):
                 parse_err = "invalid_goplus_holder_entry_type"
                 break
-            norm_addr = _normalize_holder_address(entry.get("address"), snap.chain_family)
+            norm_addr = _normalize_holder_address(_extract_holder_address(entry, snap.chain_family), snap.chain_family)
             if norm_addr is None:
                 parse_err = "invalid_goplus_holder_address"
                 break
