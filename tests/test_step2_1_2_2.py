@@ -7,6 +7,7 @@ from radar.ingestion import (
     build_base_snapshot,
     fetch_alpha_klines_with_fallback,
     is_flag_true,
+    validate_goplus_structure,
     validate_klines,
 )
 from radar.models import FieldProvenance, KlineFetchMeta
@@ -307,6 +308,32 @@ class TestStep21And22FreezeGate(unittest.TestCase):
         res = score_token(snap, ScoringConfig())
         self.assertFalse(res.dimensions["holder_structure"].included)
         self.assertFalse(is_flag_true(float("nan")))
+
+
+
+    def test_live_trailing_unclosed_candle_trimmed_and_solana_scalar_non_transferable(self):
+        last_open = 1_765_008_000_000
+        now_ms = last_open + 600_000  # 7th candle is currently forming (close_time > now_ms)
+        candles = _make_candles(3_600_000, 7, last_open)
+
+        def fake_get(url, headers, params=None):
+            return 200, {"code": "000000", "data": candles}
+
+        rows, meta = fetch_alpha_klines_with_fallback("ALPHA_1", "1h", http_get=fake_get, now_ms=now_ms)
+        self.assertEqual(len(rows), 6)
+        self.assertTrue(meta.quality_passed)
+        self.assertTrue(meta.quality_detail["trimmed_unclosed_tail"])
+        self.assertTrue(meta.quality_detail["closed_candles_only"])
+
+        ok_sol, miss_sol = validate_goplus_structure("CT_501", {
+            "holder_count": "1200",
+            "mintable": {"status": "0"},
+            "freezable": {"status": "0"},
+            "closable": {"status": "0"},
+            "non_transferable": "0",
+        })
+        self.assertTrue(ok_sol)
+        self.assertEqual(miss_sol, [])
 
 
 if __name__ == "__main__":
