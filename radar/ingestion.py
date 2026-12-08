@@ -157,10 +157,16 @@ def validate_goplus_structure(chain_id: str, raw_entry: Any) -> Tuple[bool, List
     if cid in SOL_CHAIN_IDS:
         if to_nonneg_int(raw_entry.get("holder_count")) is None:
             missing.append("holder_count")
-        for key in ("mintable", "freezable", "closable", "non_transferable"):
+        for key in ("mintable", "freezable", "closable"):
             val = raw_entry.get(key)
             if not isinstance(val, dict) or not is_valid_goplus_bool(val.get("status")):
                 missing.append(key)
+        nt_val = raw_entry.get("non_transferable")
+        nt_ok = is_valid_goplus_bool(nt_val) or (
+            isinstance(nt_val, dict) and is_valid_goplus_bool(nt_val.get("status"))
+        )
+        if not nt_ok:
+            missing.append("non_transferable")
         return len(missing) == 0, missing
 
     return False, [f"unsupported_chain:{cid}"]
@@ -366,6 +372,15 @@ def _is_kline_quality_ok(q_res: Dict[str, Any]) -> bool:
     )
 
 
+def _trim_trailing_unclosed_candle(candles: List[List[Any]], now_ms: int) -> Tuple[List[List[Any]], bool]:
+    """Drop only the single currently-forming trailing candle (close_time >= now_ms) when >=2 candles exist."""
+    if len(candles) >= 2 and isinstance(candles[-1], list) and len(candles[-1]) >= 7:
+        last_close = parse_strict_int_ts(candles[-1][6])
+        if last_close is not None and last_close >= now_ms:
+            return candles[:-1], True
+    return candles, False
+
+
 def fetch_alpha_klines_with_fallback(
     alpha_id: str,
     interval: str,
@@ -396,8 +411,10 @@ def fetch_alpha_klines_with_fallback(
     list1 = data1.get("data") if isinstance(data1, dict) and code1 == "000000" and isinstance(data1.get("data"), list) else None
 
     if sc1 == 200 and list1 is not None and len(list1) > 0:
-        q_res = validate_klines(list1, INTERVAL_MS[interval], now_ms=req_now, min_candles=req_min)
-        return list1, KlineFetchMeta(
+        closed_list1, trimmed1 = _trim_trailing_unclosed_candle(list1, req_now)
+        q_res = validate_klines(closed_list1, INTERVAL_MS[interval], now_ms=req_now, min_candles=req_min)
+        q_res["trimmed_unclosed_tail"] = trimmed1
+        return closed_list1, KlineFetchMeta(
             interval=interval,
             requested_quote="USDT",
             fallback_triggered=False,
@@ -409,7 +426,7 @@ def fetch_alpha_klines_with_fallback(
             api_code=code1,
             first_http_status=sc1,
             first_api_code=code1,
-            candles_count=len(list1),
+            candles_count=len(closed_list1),
             min_candles_required=req_min,
             quality_detail=q_res,
         )
@@ -444,8 +461,10 @@ def fetch_alpha_klines_with_fallback(
     msg2 = data2.get("message") if isinstance(data2, dict) else None
     list2 = data2.get("data") if isinstance(data2, dict) and code2 == "000000" and isinstance(data2.get("data"), list) else None
     if sc2 == 200 and list2 is not None and len(list2) > 0:
-        q_res2 = validate_klines(list2, INTERVAL_MS[interval], now_ms=req_now, min_candles=req_min)
-        return list2, KlineFetchMeta(
+        closed_list2, trimmed2 = _trim_trailing_unclosed_candle(list2, req_now)
+        q_res2 = validate_klines(closed_list2, INTERVAL_MS[interval], now_ms=req_now, min_candles=req_min)
+        q_res2["trimmed_unclosed_tail"] = trimmed2
+        return closed_list2, KlineFetchMeta(
             interval=interval,
             requested_quote="USDT",
             fallback_triggered=True,
@@ -457,7 +476,7 @@ def fetch_alpha_klines_with_fallback(
             api_code=code2,
             first_http_status=sc1,
             first_api_code=code1,
-            candles_count=len(list2),
+            candles_count=len(closed_list2),
             min_candles_required=req_min,
             quality_detail=q_res2,
         )
