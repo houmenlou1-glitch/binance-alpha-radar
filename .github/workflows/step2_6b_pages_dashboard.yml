@@ -1,0 +1,65 @@
+name: Step 2.6-B GitHub Pages Read-Only Dashboard
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "data/prospective_archive/**"
+      - "radar/dashboard_builder.py"
+      - "run_step2_6b_dashboard.py"
+      - ".github/workflows/step2_6b_pages_dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build static read-only mobile dashboard
+        env:
+          ARCHIVE_DIR: data/prospective_archive
+          PAGES_OUTPUT_DIR: docs_site
+        run: python3 run_step2_6b_dashboard.py
+
+      - name: Upload Step 2.6-B build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step2-6b-dashboard-report
+          path: |
+            step2_6b_build_report.md
+            step2_6b_build_report.json
+            docs_site/data/dashboard.json
+          retention-days: 14
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
