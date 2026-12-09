@@ -76,6 +76,7 @@ def main() -> int:
         "is_independent_validation": False,
         "config_status": "INITIAL_UNBACKTESTED_BASELINE",
         "frozen_spec_baseline": {"version": spec_cfg.config_version, "hash": spec_cfg.config_hash()},
+        "momentum_definition": "frozen_baseline_24bar_close_return",
         "sample_tokens_count": len(samples),
         "intervals": [res_1h, res_4h],
     }
@@ -86,7 +87,7 @@ def main() -> int:
     lines = [
         "# Step 2.5-C Exploratory Sensitivity Analysis Report",
         f"- Tested At: `{tested_at_utc}` | Type: `EXPLORATORY_SENSITIVITY_ONLY` (`is_independent_validation: false`)",
-        f"- Frozen Baseline: `Spec {spec_cfg.config_version}` (`{spec_cfg.config_hash()}`) | `INITIAL_UNBACKTESTED_BASELINE`",
+        f"- Frozen Baseline: `Spec {spec_cfg.config_version}` (`{spec_cfg.config_hash()}`) | Momentum: `frozen_baseline_24bar_close_return`",
         f"- Sample Tokens: `{len(samples)}` across 4 chains",
     ]
     for iv in report["intervals"]:
@@ -105,7 +106,7 @@ def main() -> int:
                 f"Clean `{r['wash_clean_oos_count']}`, Clean Net Mean `{r['wash_clean_net_mean_return_pct']}%`, "
                 f"MaxDD `{r['wash_clean_max_dd_pct']}%`"
             )
-        lines.append("### Momentum Filter & Outlier Dependence")
+        lines.append("### Momentum Filter (Frozen 24-Bar Window) & Outlier Dependence")
         for r in iv["momentum_filter_and_outlier_sensitivity"]:
             od = r["outlier_dependence"]
             lines.append(

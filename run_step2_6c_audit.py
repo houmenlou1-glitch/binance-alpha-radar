@@ -114,6 +114,8 @@ def main() -> int:
         "audit_version": live_audit["audit_version"],
         "audited_at_utc": live_audit["audited_at_utc"],
         "read_only": True,
+        "integrity_and_drills_passed": bool(live_audit["audit_passed"] and drills_passed),
+        "continuity_status": live_audit["continuity_status"],
         "live_archive_audit": live_audit,
         "recovery_drills": drills,
         "all_drills_passed": drills_passed,
@@ -125,10 +127,11 @@ def main() -> int:
 
     rs = live_audit["run_statistics"]
     st = live_audit["staleness_and_dashboard"]
+    cd = live_audit["continuity_and_duplicates"]
     lines = [
         "# Step 2.6-C Archive Quality & Operations Audit Report",
-        f"- Audited At: `{report['audited_at_utc']}` | Overall Passed: `{report['overall_passed']}`",
-        f"- Live Archive Audit Passed: `{live_audit['audit_passed']}` | Issues: `{len(live_audit['issues'])}`",
+        f"- Audited At: `{report['audited_at_utc']}` | Integrity & Drills Passed: `{report['integrity_and_drills_passed']}` | Continuity Status: `{report['continuity_status']}`",
+        f"- Live Archive Integrity Passed: `{live_audit['audit_passed']}` | Issues: `{len(live_audit['issues'])}` | Gap Policy: `{cd['gap_policy']}`",
         f"- Runs: total `{rs['total_runs']}`, ok `{rs['ok_runs']}`, failed `{rs['failed_runs']}`, skipped_dup `{rs['skipped_duplicate_runs']}`, verified_files `{rs['snapshot_files_verified']}`",
         f"- Latest Snapshot: `{st['latest_observed_at_utc']}` | Age: `{st['age_hours']}h` | Staleness: `{st['staleness_status']}` | Dashboard Security: `{st['dashboard_security_passed']}`",
         f"- Recovery Drills: `{sum(1 for d in drills if d['passed'])}/{len(drills)}` PASSED",
@@ -137,7 +140,7 @@ def main() -> int:
         f.write("\n".join(lines) + "\n")
 
     print("\n".join(lines))
-    return 0 if report["overall_passed"] else 1
+    return 0 if report["integrity_and_drills_passed"] else 1
 
 
 if __name__ == "__main__":
