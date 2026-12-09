@@ -129,10 +129,19 @@ def extract_prospective_token_record(
     eoa_top10 = None
     top10_pct = None
     for sig in u.concentration.signals:
-        if sig.check_name == "unlocked_eoa_top10_pct" and sig.observed_value is not None:
+        if sig.check_name == "top_holders_concentration" and sig.observed_value is not None:
             eoa_top10 = sig.observed_value
-        elif sig.check_name == "top10_holder_pct" and sig.observed_value is not None:
-            top10_pct = sig.observed_value
+    holders_raw = gp.get("holders") if isinstance(gp, dict) else None
+    if isinstance(holders_raw, list) and holders_raw:
+        pcts = []
+        for h in holders_raw:
+            if isinstance(h, dict):
+                p = to_float(h.get("percent"))
+                if p is not None and p >= 0.0:
+                    pcts.append(p * 100.0 if p <= 1.0 else p)
+        if pcts:
+            pcts.sort(reverse=True)
+            top10_pct = round(min(sum(pcts[:10]), 100.0), 4)
 
     qr = sb.quality_report
     is_complete = bool(
@@ -324,15 +333,16 @@ def run_prospective_scan(
 
     for s in samples:
         try:
-            rows, meta = fetch_alpha_klines_with_fallback(s.alpha_id, "1h", limit=100)
-            s.klines["1h"] = rows
-            s.kline_meta["1h"] = meta
-            telemetry["total_requests"] += 1 + meta.fallback_attempts
-            if meta.http_status == 200:
-                telemetry["http_200_ok"] += 1
-            else:
-                telemetry["other_err"] += 1
-            time.sleep(0.15)
+            for iv in ("5m", "15m", "1h", "4h"):
+                rows, meta = fetch_alpha_klines_with_fallback(s.alpha_id, iv, limit=100)
+                s.klines[iv] = rows
+                s.kline_meta[iv] = meta
+                telemetry["total_requests"] += 1 + meta.fallback_attempts
+                if meta.http_status == 200:
+                    telemetry["http_200_ok"] += 1
+                else:
+                    telemetry["other_err"] += 1
+                time.sleep(0.08)
 
             # Web3 dynamic
             try:
