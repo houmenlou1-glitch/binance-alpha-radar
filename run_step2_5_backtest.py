@@ -111,6 +111,7 @@ def main() -> int:
         f"- Tested at: `{report['tested_at_utc']}` | Spec: `{spec_cfg.config_version}` (`{spec_cfg.config_hash()}`)",
         f"- Cost Model: `30 bps` fee + `50 bps` slippage per side (`160 bps` round-trip, deducted once)",
         f"- Excluded (`POINT_IN_TIME_ONLY`): `{', '.join(report['point_in_time_only_excluded'])}`",
+        f"- Portfolio Risk Note: `{report['methodology_revision_note']}`",
         "",
     ]
     for iv in report["intervals"]:
@@ -118,9 +119,10 @@ def main() -> int:
         lines.extend([
             f"## Interval `{iv['interval']}` (Horizon `{iv['horizon_hours']}h`) — Status: `{iv['status']}`",
             f"- Tokens: total `{iv['total_tokens']}`, valid `{iv['valid_tokens']}`, excluded `{iv['excluded_tokens']}`",
-            f"- Observations: total `{iv['total_observations']}` (Train `{iv['train_count']}` / OOS `{iv['oos_count']}`)",
+            f"- Observations: total `{iv['total_observations']}` (Train `{iv['train_count']}` / OOS `{iv['oos_count']}`, overlapping=`{om['overlapping_observations']}`)",
             f"- Train Window: `{iv['train_window_utc']}` | OOS Window: `{iv['oos_window_utc']}`",
-            f"- OOS Gross Mean: `{om['gross_mean_return_pct']}%` | OOS Net Mean: `{om['net_mean_return_pct']}%` | Net Max DD: `{om['net_max_drawdown_pct']}%` | Net Win Rate: `{om['net_win_rate_pct']}%` | P/L Ratio: `{om['net_profit_loss_ratio']}`",
+            f"- Trade-Level OOS: Gross Mean `{om['gross_mean_return_pct']}%` | Net Mean `{om['net_mean_return_pct']}%` | Token-Clustered Net Mean `{om['token_clustered_net_mean_pct']}%` | Net Win Rate `{om['net_win_rate_pct']}%` | P/L Ratio `{om['net_profit_loss_ratio']}`",
+            f"- Non-Overlapping Equal-Weight Portfolio OOS: Steps `{om['non_overlapping_rebalance_steps']}` | Cum Return `{om['non_overlapping_net_cum_return_pct']}%` | Max DD `{om['non_overlapping_net_max_drawdown_pct']}%`",
             f"- FPR / Miss Rate / Lead Time: `{iv['false_positive_rate']}` / `{iv['miss_rate']}` / `{iv['risk_lead_time']}`",
             "",
         ])
