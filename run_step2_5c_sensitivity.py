@@ -75,7 +75,7 @@ def main() -> int:
         "analysis_type": "EXPLORATORY_SENSITIVITY_ONLY",
         "is_independent_validation": False,
         "config_status": "INITIAL_UNBACKTESTED_BASELINE",
-        "frozen_spec_baseline": {"version": spec_cfg.spec_version, "hash": spec_cfg.config_hash()},
+        "frozen_spec_baseline": {"version": spec_cfg.config_version, "hash": spec_cfg.config_hash()},
         "sample_tokens_count": len(samples),
         "intervals": [res_1h, res_4h],
     }
@@ -86,7 +86,7 @@ def main() -> int:
     lines = [
         "# Step 2.5-C Exploratory Sensitivity Analysis Report",
         f"- Tested At: `{tested_at_utc}` | Type: `EXPLORATORY_SENSITIVITY_ONLY` (`is_independent_validation: false`)",
-        f"- Frozen Baseline: `Spec {spec_cfg.spec_version}` (`{spec_cfg.config_hash()}`) | `INITIAL_UNBACKTESTED_BASELINE`",
+        f"- Frozen Baseline: `Spec {spec_cfg.config_version}` (`{spec_cfg.config_hash()}`) | `INITIAL_UNBACKTESTED_BASELINE`",
         f"- Sample Tokens: `{len(samples)}` across 4 chains",
     ]
     for iv in report["intervals"]:
