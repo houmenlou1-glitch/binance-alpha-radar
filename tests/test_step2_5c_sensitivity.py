@@ -52,6 +52,7 @@ class TestStep25CSensitivity(unittest.TestCase):
         # Frozen baseline spec untouched
         self.assertEqual(BacktestSpecConfig().fee_bps_per_side, 30.0)
         self.assertEqual(BacktestSpecConfig().slippage_bps_per_side, 50.0)
+        self.assertEqual(BacktestSpecConfig().config_version, "2.5A-1.0")
 
     def test_outlier_dependence_handles_empty_and_extreme_winner(self):
         empty = compute_outlier_dependence([])
