@@ -261,6 +261,8 @@ class TestStep26AProspectiveArchive(unittest.TestCase):
         )
         self.assertEqual(rec["archive_mode"], ARCHIVE_MODE_PROSPECTIVE)
         self.assertEqual(rec["prospective_calibration_fields"]["lp_locked_pct"], 85.0)
+        self.assertIsNotNone(rec["prospective_calibration_fields"]["top10_holder_pct"])
+        self.assertIsNotNone(rec["prospective_calibration_fields"]["unlocked_eoa_top10_pct"])
         self.assertIn("unified_level", rec["risk"])
         self.assertIn("is_complete", rec["data_completeness"])
 
