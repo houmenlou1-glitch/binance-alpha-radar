@@ -1,0 +1,36 @@
+name: Step 2.6-C Archive Quality & Recovery Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  step2-6c-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Step 2.6-C read-only archive quality & recovery drill audit
+        env:
+          ARCHIVE_DIR: data/prospective_archive
+        run: python3 run_step2_6c_audit.py
+
+      - name: Upload Step 2.6-C audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step2-6c-archive-audit-report
+          path: |
+            step2_6c_audit_report.md
+            step2_6c_audit_report.json
+          retention-days: 14
