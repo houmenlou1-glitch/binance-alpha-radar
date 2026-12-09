@@ -1,0 +1,68 @@
+name: Step 2.6-A Scheduled Prospective Scan & Archive
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      sample_limit:
+        description: "Stratified sample size across 4 chains (4-20)"
+        required: false
+        type: number
+        default: 16
+      commit_archive:
+        description: "Commit prospective archive updates to main"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  step2-6a-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python3 -m pip install requests
+
+      - name: Run Step 2.6-A read-only prospective scan & archive
+        env:
+          SAMPLE_LIMIT: ${{ inputs.sample_limit || 16 }}
+          ARCHIVE_DIR: data/prospective_archive
+        run: python3 run_step2_6a_scan.py
+
+      - name: Commit prospective archive to main (scheduled or requested)
+        if: ${{ github.event_name == 'schedule' || inputs.commit_archive == true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prospective_archive/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(archive): Step 2.6-A prospective snapshot [skip ci]"
+            git push
+          else
+            echo "No prospective archive changes to commit."
+          fi
+
+      - name: Upload Step 2.6-A scan & archive artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step2-6a-scan-report
+          path: |
+            step2_6a_scan_report.md
+            step2_6a_scan_report.json
+            data/prospective_archive/latest_valid_snapshot.json
+            data/prospective_archive/archive_index.json
+          retention-days: 14
