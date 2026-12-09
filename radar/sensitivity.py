@@ -10,20 +10,22 @@ without cherry-picking, and measures outlier dependence on extreme tail winners.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from radar.backtest import (
     INTERVAL_MS,
     BacktestObservation,
     BacktestSpecConfig,
+    _compute_history_features,
     compute_roundtrip_net_return,
     run_walk_forward_backtest,
+    slice_klines_no_lookahead,
     summarize_returns,
     validate_and_clean_candles,
 )
 from radar.risk_wash import WashTradingConfig
 
-SENSITIVITY_VERSION = "2.5C-1.0"
+SENSITIVITY_VERSION = "2.5C-1.1"
 COST_GRID_BPS: Tuple[Tuple[float, float, str], ...] = (
     (10.0, 20.0, "low_cost_60bps_rt"),
     (30.0, 50.0, "frozen_baseline_160bps_rt"),
@@ -76,37 +78,38 @@ def _extract_oos_observations(
     horizon_hours: int,
     now_ms: int,
     spec_cfg: BacktestSpecConfig,
+    wash_cfg: WashTradingConfig | None = None,
 ) -> List[BacktestObservation]:
     """
     Reconstructs OOS BacktestObservation list using the exact frozen Step 2.5-B
-    no-lookahead rules for momentum-threshold & outlier-dependence slicing.
+    no-lookahead rules and `_compute_history_features()` (24-bar momentum window)
+    for momentum-threshold & outlier-dependence slicing.
     """
+    wcfg = wash_cfg or WashTradingConfig()
     interval_ms = INTERVAL_MS[interval]
     horizon_bars = max(1, (horizon_hours * 3_600_000) // interval_ms)
-    min_hist = 25
+    min_needed = 24 + horizon_bars + 1
+    step_bars = max(1, (spec_cfg.decision_interval_sec * 1000) // interval_ms)
 
     all_obs: List[BacktestObservation] = []
     for item in token_series:
-        ok_c, candles, _ = validate_and_clean_candles(item.get("candles", []), interval, now_ms)
-        if not ok_c or len(candles) < min_hist + horizon_bars + 2:
+        ok_c, closed, _ = validate_and_clean_candles(item.get("candles") or [], interval, now_ms)
+        if not ok_c or len(closed) < min_needed:
             continue
-        for idx in range(min_hist - 1, len(candles) - horizon_bars):
-            entry_c = candles[idx]
-            exit_c = candles[idx + horizon_bars]
-            entry_p = float(entry_c[4])
-            exit_p = float(exit_c[4])
-            if entry_p <= 0 or exit_p <= 0:
+        for idx in range(23, len(closed) - horizon_bars, step_bars):
+            decision_ts_ms = int(closed[idx][6])
+            sliced = slice_klines_no_lookahead(closed, decision_ts_ms)
+            entry_price = float(sliced[-1][4])
+            exit_price = float(closed[idx + horizon_bars][4])
+            if entry_price <= 0 or exit_price <= 0:
                 continue
-            hist = candles[max(0, idx - 24) : idx + 1]
-            c_prev6 = float(hist[-7][4]) if len(hist) >= 7 else float(hist[0][4])
-            ret_6 = ((entry_p - c_prev6) / c_prev6) * 100.0 if c_prev6 > 0 else 0.0
-            mom_score = max(0.0, min(100.0, 50.0 + ret_6 * 2.0))
-            gross_pct = ((exit_p - entry_p) / entry_p) * 100.0
-            _, net_pct = compute_roundtrip_net_return(
-                entry_p,
-                exit_p,
-                fee_bps_per_side=spec_cfg.fee_bps_per_side,
-                slippage_bps_per_side=spec_cfg.slippage_bps_per_side,
+
+            mom, cont, spike, flagged = _compute_history_features(sliced, wcfg)
+            gross_pct, net_pct = compute_roundtrip_net_return(
+                entry_price,
+                exit_price,
+                spec_cfg.fee_bps_per_side,
+                spec_cfg.slippage_bps_per_side,
             )
             all_obs.append(
                 BacktestObservation(
@@ -114,25 +117,28 @@ def _extract_oos_observations(
                     symbol=str(item["symbol"]),
                     chain_family=str(item["chain_family"]),
                     interval=interval,
-                    decision_ts_ms=int(entry_c[6]),
+                    decision_ts_ms=decision_ts_ms,
                     decision_utc="",
                     horizon_hours=horizon_hours,
-                    entry_price=entry_p,
-                    exit_price=exit_p,
-                    momentum_score=round(mom_score, 2),
-                    continuity_score=0.0,
-                    wash_1h_spike_ratio=None,
-                    wash_1h_flagged=False,
-                    gross_return_pct=round(gross_pct, 4),
-                    net_return_pct=round(net_pct, 4),
+                    entry_price=entry_price,
+                    exit_price=exit_price,
+                    momentum_score=mom,
+                    continuity_score=cont,
+                    wash_1h_spike_ratio=spike,
+                    wash_1h_flagged=flagged,
+                    gross_return_pct=gross_pct,
+                    net_return_pct=net_pct,
                     split="ALL",
                 )
             )
-    if not all_obs:
+    if len(all_obs) < (spec_cfg.min_train_samples + spec_cfg.min_oos_samples):
         return []
     all_obs.sort(key=lambda o: (o.decision_ts_ms, o.alpha_id))
     split_idx = int(len(all_obs) * spec_cfg.train_ratio)
-    return all_obs[split_idx:]
+    oos = all_obs[split_idx:]
+    for o in oos:
+        o.split = "OOS"
+    return oos
 
 
 def run_interval_sensitivity(
@@ -146,7 +152,7 @@ def run_interval_sensitivity(
     Runs full exploratory sensitivity grids for a single interval (1h or 4h):
       - Cost grid (fee + slippage)
       - Wash spike threshold grid
-      - Momentum filter grid + outlier dependence
+      - Momentum filter grid (frozen 24-bar `_compute_history_features` window) + outlier dependence
     """
     base_spec = BacktestSpecConfig()
     base_wash = WashTradingConfig()
@@ -205,16 +211,18 @@ def run_interval_sensitivity(
         horizon_hours=horizon_hours,
         now_ms=now_ms,
         spec_cfg=base_spec,
+        wash_cfg=base_wash,
     )
     momentum_rows: List[Dict[str, Any]] = []
     for min_mom, label in MOMENTUM_FILTER_GRID:
-        subset = [o for o in oos_obs if o.momentum_score >= min_mom]
+        subset = [o for o in oos_obs if o.momentum_score is not None and o.momentum_score >= min_mom]
         m = summarize_returns(subset)
         outliers = compute_outlier_dependence([o.net_return_pct for o in subset])
         momentum_rows.append({
             "label": label,
             "is_frozen_baseline": (min_mom == 0.0),
             "min_momentum_score": min_mom,
+            "momentum_definition": "frozen_baseline_24bar_close_return",
             "oos_count": m.get("count", 0),
             "net_mean_return_pct": m.get("net_mean_return_pct"),
             "net_win_rate_pct": m.get("net_win_rate_pct"),
@@ -228,6 +236,7 @@ def run_interval_sensitivity(
         "horizon_hours": horizon_hours,
         "analysis_type": "EXPLORATORY_SENSITIVITY_ONLY",
         "is_independent_validation": False,
+        "momentum_window_bars": 24,
         "cost_sensitivity": cost_rows,
         "wash_threshold_sensitivity": wash_rows,
         "momentum_filter_and_outlier_sensitivity": momentum_rows,

@@ -4,6 +4,10 @@ Binance Alpha 100X Early Radar — Step 2.6-C Archive Quality & Operations Audit
 Strictly read-only audit, consistency verification, staleness detection, and
 non-destructive recovery verification over `data/prospective_archive/`.
 
+Distinguishes:
+  - Archive integrity & security (`audit_passed`)
+  - Operational temporal continuity (`continuity_status`: PASS | WARN_GAP_EXCEEDED | INSUFFICIENT_HISTORY)
+
 Does NOT modify any frozen Step 2.1–2.6-B code, weights, or thresholds.
 """
 
@@ -18,7 +22,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from radar.dashboard_builder import build_dashboard_data, render_mobile_dashboard_html, verify_dashboard_security
 from radar.prospective_archive import (
-    ARCHIVE_MODE_PROSPECTIVE,
     SECRET_KEY_PATTERN,
     compute_payload_hash,
     load_latest_valid_snapshot,
@@ -26,7 +29,8 @@ from radar.prospective_archive import (
     verify_archive_integrity,
 )
 
-AUDIT_VERSION = "2.6C-1.0"
+AUDIT_VERSION = "2.6C-1.1"
+GAP_POLICY = "WARNING_ONLY_DOES_NOT_FAIL_INTEGRITY"
 
 
 def _scan_secrets(obj: Any, prefix: str = "") -> List[str]:
@@ -92,7 +96,9 @@ def audit_archive_operations(
     """
     Performs a comprehensive read-only Step 2.6-C audit on `archive_dir`:
       1. Run history success/failure/duplicate rates & completeness trend
-      2. Temporal continuity & duplicate run_id / payload_hash checks
+      2. Temporal continuity (`continuity_status`) & duplicate run_id / payload_hash checks
+         - Gaps > max_gap_hours (8h) emit `WARN_GAP_EXCEEDED` without failing integrity
+         - Fewer than 2 OK runs emit `INSUFFICIENT_HISTORY`
       3. Cross-artifact consistency (latest_valid_snapshot <-> archive_index <-> snapshot files)
       4. Dashboard staleness & security boundary verification
     """
@@ -125,7 +131,6 @@ def audit_archive_operations(
     failed_runs = [e for e in history_entries if e.get("status") == "FAILED"]
     dup_skipped_runs = [e for e in history_entries if e.get("status") == "SKIPPED_DUPLICATE"]
 
-    # Temporal continuity & duplicate checks across OK runs
     seen_run_ids = set()
     seen_hashes = set()
     duplicate_run_ids: List[str] = []
@@ -187,6 +192,13 @@ def audit_archive_operations(
     if duplicate_hashes:
         issues.append(f"Duplicate OK payload_hashes detected: {duplicate_hashes}")
 
+    if len(ok_runs) < 2:
+        continuity_status = "INSUFFICIENT_HISTORY"
+    elif time_gaps_over_limit:
+        continuity_status = "WARN_GAP_EXCEEDED"
+    else:
+        continuity_status = "PASS"
+
     # Cross-artifact consistency: latest_valid_snapshot <-> archive_index
     index_meta = index_data.get("latest_valid_snapshot") if isinstance(index_data, dict) else None
     cross_consistent = True
@@ -226,6 +238,7 @@ def audit_archive_operations(
         "audited_at_utc": eval_now,
         "read_only": True,
         "audit_passed": audit_passed,
+        "continuity_status": continuity_status,
         "archive_dir": str(root),
         "run_statistics": {
             "total_runs": total_runs,
@@ -237,6 +250,10 @@ def audit_archive_operations(
             "snapshot_files_verified": snapshot_files_verified,
         },
         "continuity_and_duplicates": {
+            "continuity_status": continuity_status,
+            "gap_policy": GAP_POLICY,
+            "max_gap_hours": max_gap_hours,
+            "ok_runs_for_trend": len(ok_runs),
             "duplicate_run_ids": duplicate_run_ids,
             "duplicate_ok_hashes": duplicate_hashes,
             "time_gaps_over_limit": time_gaps_over_limit,
