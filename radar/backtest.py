@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import hashlib
-import json
 import math
-from dataclasses import asdict, dataclass, field
+from collections import defaultdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -12,7 +11,7 @@ from .backtest_spec import (
     BacktestSpecConfig,
     slice_klines_no_lookahead,
 )
-from .ingestion import INTERVAL_MS, to_float
+from .ingestion import INTERVAL_MS
 from .risk_wash import WashTradingConfig
 from .scoring import ScoringConfig
 
@@ -143,11 +142,7 @@ def _compute_history_features(
     wash_cfg: WashTradingConfig,
 ) -> Tuple[Optional[float], Optional[float], Optional[float], bool]:
     """
-    Computes strictly historical K-line features from closed candles <= decision_ts_ms:
-      - momentum_score (0-100 proxy from recent return & quote volume expansion)
-      - continuity_score (0-100 proxy from positive close ratio & non-zero volume bars)
-      - wash_spike_ratio (latest quote vol / prior baseline mean)
-      - wash_flagged (True if churning spike + flat abs return triggers 2.3-A rule)
+    Computes strictly historical K-line features from closed candles <= decision_ts_ms.
     """
     if len(sliced_candles) < 24:
         return None, None, None, False
@@ -184,18 +179,44 @@ def _compute_history_features(
 
 
 def summarize_returns(obs_list: List[BacktestObservation]) -> Dict[str, Any]:
+    """
+    Separates:
+      1. Trade-level overlapping observation statistics (gross/net mean, win rate, P/L ratio,
+         plus per-token clustered net mean to account for serial correlation).
+      2. Portfolio-level non-overlapping equal-weight drawdown & cumulative return:
+         steps strictly by non-overlapping `horizon_hours` buckets (never compounding
+         overlapping rolling bars as independent full-portfolio bets).
+         Returns "NOT_EVALUABLE" if fewer than 2 non-overlapping rebalance steps exist.
+    """
     if not obs_list:
         return {
             "count": 0,
+            "distinct_tokens": 0,
+            "overlapping_observations": False,
             "gross_mean_return_pct": None,
             "net_mean_return_pct": None,
+            "token_clustered_net_mean_pct": None,
             "gross_win_rate_pct": None,
             "net_win_rate_pct": None,
             "net_profit_loss_ratio": "NOT_EVALUABLE",
-            "net_max_drawdown_pct": None,
+            "non_overlapping_portfolio_method": "equal_weight_non_overlapping_horizon_steps",
+            "non_overlapping_rebalance_steps": 0,
+            "non_overlapping_net_cum_return_pct": "NOT_EVALUABLE",
+            "non_overlapping_net_max_drawdown_pct": "NOT_EVALUABLE",
         }
+
     gross_vals = [o.gross_return_pct for o in obs_list]
     net_vals = [o.net_return_pct for o in obs_list]
+
+    # Per-token clustered mean return
+    by_token: Dict[str, List[float]] = defaultdict(list)
+    by_ts: Dict[int, List[BacktestObservation]] = defaultdict(list)
+    for o in obs_list:
+        by_token[o.alpha_id].append(o.net_return_pct)
+        by_ts[o.decision_ts_ms].append(o)
+
+    token_means = [sum(v) / len(v) for v in by_token.values() if v]
+    clustered_mean = round(sum(token_means) / len(token_means), 4) if token_means else None
 
     wins = [x for x in net_vals if x > 0]
     losses = [abs(x) for x in net_vals if x < 0]
@@ -206,27 +227,52 @@ def summarize_returns(obs_list: List[BacktestObservation]) -> Dict[str, Any]:
     else:
         pl_ratio = "NOT_EVALUABLE"
 
-    # Chronological equity curve (1-unit equal-weight step) for drawdown
-    ordered = sorted(obs_list, key=lambda o: o.decision_ts_ms)
-    equity = 1.0
-    peak = 1.0
-    max_dd = 0.0
-    for o in ordered:
-        equity *= (1.0 + o.net_return_pct / 100.0)
-        if equity > peak:
-            peak = equity
-        dd = ((peak - equity) / peak) * 100.0 if peak > 0 else 0.0
-        if dd > max_dd:
-            max_dd = dd
+    # Non-overlapping equal-weight portfolio construction
+    sorted_ts = sorted(by_ts.keys())
+    horizon_ms = obs_list[0].horizon_hours * 3_600_000
+    next_allowed_ts = sorted_ts[0]
+    step_returns: List[float] = []
+    for ts in sorted_ts:
+        if ts < next_allowed_ts:
+            continue
+        bucket = by_ts[ts]
+        step_ret = sum(o.net_return_pct for o in bucket) / len(bucket)
+        step_returns.append(step_ret)
+        next_allowed_ts = ts + horizon_ms
+
+    overlapping_flag = len(obs_list) > len(step_returns)
+
+    if len(step_returns) < 2:
+        portfolio_cum_ret: Any = "NOT_EVALUABLE"
+        portfolio_max_dd: Any = "NOT_EVALUABLE"
+    else:
+        equity = 1.0
+        peak = 1.0
+        max_dd = 0.0
+        for r_pct in step_returns:
+            equity *= max(0.0, 1.0 + r_pct / 100.0)
+            if equity > peak:
+                peak = equity
+            dd = ((peak - equity) / peak) * 100.0 if peak > 0 else 0.0
+            if dd > max_dd:
+                max_dd = dd
+        portfolio_cum_ret = round((equity - 1.0) * 100.0, 4)
+        portfolio_max_dd = round(max_dd, 4)
 
     return {
         "count": len(obs_list),
+        "distinct_tokens": len(by_token),
+        "overlapping_observations": overlapping_flag,
         "gross_mean_return_pct": round(sum(gross_vals) / len(gross_vals), 4),
         "net_mean_return_pct": round(sum(net_vals) / len(net_vals), 4),
+        "token_clustered_net_mean_pct": clustered_mean,
         "gross_win_rate_pct": round((sum(1 for x in gross_vals if x > 0) / len(gross_vals)) * 100.0, 2),
         "net_win_rate_pct": round((len(wins) / len(net_vals)) * 100.0, 2),
         "net_profit_loss_ratio": pl_ratio,
-        "net_max_drawdown_pct": round(max_dd, 4),
+        "non_overlapping_portfolio_method": "equal_weight_non_overlapping_horizon_steps",
+        "non_overlapping_rebalance_steps": len(step_returns),
+        "non_overlapping_net_cum_return_pct": portfolio_cum_ret,
+        "non_overlapping_net_max_drawdown_pct": portfolio_max_dd,
     }
 
 
@@ -241,9 +287,6 @@ def run_walk_forward_backtest(
 ) -> IntervalBacktestSummary:
     """
     Strictly chronological, no-lookahead Walk-Forward Backtest for a single interval ("1h" or "4h").
-    - Never mixes 1h and 4h series.
-    - Never uses POINT_IN_TIME_ONLY snapshot fields.
-    - Splits 60% train / 40% out-of-sample chronologically with zero shuffling.
     """
     cfg = spec_cfg or BacktestSpecConfig()
     wcfg = wash_cfg or WashTradingConfig()
@@ -310,7 +353,6 @@ def run_walk_forward_backtest(
             ))
             per_chain_obs[chain_family] = per_chain_obs.get(chain_family, 0) + 1
 
-    # Strict chronological ordering before 60% / 40% split (never shuffle)
     all_obs.sort(key=lambda o: (o.decision_ts_ms, o.alpha_id))
     total_obs = len(all_obs)
     if total_obs < (cfg.min_train_samples + cfg.min_oos_samples):
@@ -399,6 +441,11 @@ def build_backtest_report_payload(
             "roundtrip_total_bps": 2.0 * (spec_cfg.fee_bps_per_side + spec_cfg.slippage_bps_per_side),
             "deduction_method": "multiplicative_once_per_side_no_double_count",
         },
+        "methodology_revision_note": (
+            "Replaced overlapping rolling-bar sequential compounding with equal-weight "
+            "non-overlapping horizon-step portfolio construction for Max DD; overlapping "
+            "observations are explicitly flagged and paired with per-token clustered means."
+        ),
         "point_in_time_only_excluded": POINT_IN_TIME_EXCLUDED_FIELDS,
         "limitations": [
             "Only TRUE_HISTORICAL_SERIES (1h and 4h Alpha K-lines) are replayed.",
