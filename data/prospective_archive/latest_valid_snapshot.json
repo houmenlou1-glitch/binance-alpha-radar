@@ -2,8 +2,8 @@
   "schema_version": "2.6A-1.0",
   "archive_config_hash": "3a7d66e517c10c3f",
   "archive_mode": "PROSPECTIVE_RECORDED",
-  "run_id": "scan_20261221T054155Z_c159a93a",
-  "observed_at_utc": "2026-12-21 05:41:55 UTC",
+  "run_id": "scan_20261221T175542Z_724d5f88",
+  "observed_at_utc": "2026-12-21 17:55:42 UTC",
   "read_only": true,
   "config_status": "INITIAL_UNBACKTESTED_BASELINE",
   "config_versions": {
@@ -36,8 +36,8 @@
     "total_attempted": 16,
     "valid_count": 16,
     "failed_count": 0,
-    "complete_count": 7,
-    "completeness_rate": 0.4375
+    "complete_count": 10,
+    "completeness_rate": 0.625
   },
   "scan_metadata": {
     "sample_limit": 16,
@@ -60,10 +60,10 @@
       "chain_family": "BSC",
       "contract_address": "0x9b0189b80c7041c98ce354531e039b8f0fa7258d",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:41:59 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:55:46 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -75,7 +75,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 56.73,
+        "opportunity_score": 43.07,
         "data_confidence": 87.0
       },
       "risk": {
@@ -91,12 +91,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 1644117.9017110688,
+        "effective_liquidity_usd": 1623913.0813577198,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 88.0067,
+        "top10_holder_pct": 88.113,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 28.875,
-          "raw_top10_pct": 88.0067,
+          "unlocked_eoa_top10_pct": 27.8104,
+          "raw_top10_pct": 88.113,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 6,
           "excluded_locked": 0,
@@ -104,9 +104,9 @@
           "excluded_exchange_or_burn": 0
         },
         "solana_proxy_note": null,
-        "lp_holders_count": 10,
+        "lp_holders_count": 8,
         "lp_locked_pct": 0.0,
-        "web3_holders": 21596,
+        "web3_holders": 21595,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -132,10 +132,10 @@
       "chain_family": "BSC",
       "contract_address": "0xe5e5e1d77125fc910d8f39cdd55b7a24ec69ce34",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:02 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:55:49 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -147,7 +147,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 42.92,
+        "opportunity_score": 40.89,
         "data_confidence": 93.0
       },
       "risk": {
@@ -162,12 +162,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 12009345.856996482,
+        "effective_liquidity_usd": 20896049.839383688,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 94.6485,
+        "top10_holder_pct": 94.7038,
         "unlocked_eoa_top10_pct": {
           "unlocked_eoa_top10_pct": 2.2499,
-          "raw_top10_pct": 94.6485,
+          "raw_top10_pct": 94.7038,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 1,
           "excluded_locked": 0,
@@ -177,7 +177,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 6,
         "lp_locked_pct": 0.0,
-        "web3_holders": 17194,
+        "web3_holders": 17342,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -201,10 +201,10 @@
       "chain_family": "BSC",
       "contract_address": "0xf5cb7cc90040aa717a16887c8b7d7c10a7c60984",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:04 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:55:51 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -216,7 +216,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 37.02,
+        "opportunity_score": 35.13,
         "data_confidence": 93.0
       },
       "risk": {
@@ -233,12 +233,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 104888.35754498112,
+        "effective_liquidity_usd": 103987.58472985608,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 83.8959,
+        "top10_holder_pct": 84.334,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 43.1826,
-          "raw_top10_pct": 83.8959,
+          "unlocked_eoa_top10_pct": 42.9697,
+          "raw_top10_pct": 84.334,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 5,
           "excluded_locked": 0,
@@ -248,16 +248,14 @@
         "solana_proxy_note": null,
         "lp_holders_count": 4,
         "lp_locked_pct": 0.0,
-        "web3_holders": 2489,
+        "web3_holders": 2490,
         "web3_dev_holding_pct": 1e-06
       },
       "data_completeness": {
-        "is_complete": false,
+        "is_complete": true,
         "required_fields_present": 8,
         "required_fields_total": 8,
-        "required_missing_fields": [
-          "dexscreener.liquidity_cross_check"
-        ],
+        "required_missing_fields": [],
         "optional_missing_fields": [
           "narrative"
         ],
@@ -273,10 +271,10 @@
       "chain_family": "BSC",
       "contract_address": "0xa991f61940095aea0724ef54077223b048c5cf7b",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:07 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:55:53 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -288,7 +286,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 52.77,
+        "opportunity_score": 64.32,
         "data_confidence": 93.0
       },
       "risk": {
@@ -301,7 +299,7 @@
         "risk_flags": []
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 1726730.880435643,
+        "effective_liquidity_usd": 1726484.511697169,
         "liquidity_source": "binance_alpha.liquidity",
         "top10_holder_pct": 100.0,
         "unlocked_eoa_top10_pct": {
@@ -316,7 +314,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 0,
         "lp_locked_pct": null,
-        "web3_holders": 13729,
+        "web3_holders": 13733,
         "web3_dev_holding_pct": 0.001
       },
       "data_completeness": {
@@ -339,10 +337,10 @@
       "chain_family": "Solana",
       "contract_address": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:09 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:55:55 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -354,7 +352,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 53.98,
+        "opportunity_score": 60.25,
         "data_confidence": 100.0
       },
       "risk": {
@@ -369,7 +367,7 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 1665552.1636177949,
+        "effective_liquidity_usd": 1677915.073019938,
         "liquidity_source": "binance_alpha.liquidity",
         "top10_holder_pct": 88.64,
         "unlocked_eoa_top10_pct": {
@@ -384,7 +382,7 @@
         "solana_proxy_note": "Solana top10 uses unlocked_eoa_top10_pct proxy; requires prospective calibration",
         "lp_holders_count": 0,
         "lp_locked_pct": null,
-        "web3_holders": 16334,
+        "web3_holders": 16317,
         "web3_dev_holding_pct": 0.0
       },
       "data_completeness": {
@@ -405,10 +403,10 @@
       "chain_family": "Solana",
       "contract_address": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:11 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:55:57 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -420,7 +418,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 45.6,
+        "opportunity_score": 44.4,
         "data_confidence": 100.0
       },
       "risk": {
@@ -437,7 +435,7 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 861794.3599368342,
+        "effective_liquidity_usd": 854668.1982889363,
         "liquidity_source": "binance_alpha.liquidity",
         "top10_holder_pct": 61.59,
         "unlocked_eoa_top10_pct": {
@@ -452,7 +450,7 @@
         "solana_proxy_note": "Solana top10 uses unlocked_eoa_top10_pct proxy; requires prospective calibration",
         "lp_holders_count": 0,
         "lp_locked_pct": null,
-        "web3_holders": 46037,
+        "web3_holders": 46034,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -465,7 +463,7 @@
           "narrative"
         ],
         "missing_evidence": [
-          "kline_1h_churning",
+          "ds_m5_imbalance",
           "dev_holding_pct"
         ]
       }
@@ -477,9 +475,9 @@
       "chain_family": "Solana",
       "contract_address": "WETZjtprkDMCcUxPi9PfWnowMRZkiGGHDb9rABuRZ2U",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
         "goplus_fetched_at_utc": null,
         "kline_1h_latest_close_utc": null
       },
@@ -492,7 +490,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 24.94,
+        "opportunity_score": 26.27,
         "data_confidence": 90.0
       },
       "risk": {
@@ -505,7 +503,7 @@
         "risk_flags": []
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 60074.181650806786,
+        "effective_liquidity_usd": 61143.78151890659,
         "liquidity_source": "binance_alpha.liquidity",
         "top10_holder_pct": null,
         "unlocked_eoa_top10_pct": null,
@@ -542,60 +540,67 @@
       "chain_family": "Solana",
       "contract_address": "7s9MoSt7VV1J3jVNnw2AyocsQDBdCkPYz5apQDPKy9i5",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": null,
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:01 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
         "alpha_token_list": "binance_alpha_v1",
         "klines_1h": "USDT",
         "dexscreener_pool": "OK",
-        "goplus_security": "API_ERROR",
+        "goplus_security": "OK",
         "web3_audit": "OK"
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 39.0,
-        "data_confidence": 90.0
+        "opportunity_score": 30.96,
+        "data_confidence": 100.0
       },
       "risk": {
-        "unified_level": "UNKNOWN",
+        "unified_level": "HIGH_RISK",
         "hard_reject": false,
-        "wash_level": "LOW_RISK",
-        "concentration_level": "UNKNOWN",
-        "rug_level": "UNKNOWN",
-        "overall_check_coverage_pct": 55.56,
-        "risk_flags": []
+        "wash_level": "MEDIUM_RISK",
+        "concentration_level": "HIGH_RISK",
+        "rug_level": "MEDIUM_RISK",
+        "overall_check_coverage_pct": 88.89,
+        "risk_flags": [
+          "WASH_ELEVATED_TURNOVER_24H",
+          "CONCENTRATION_HIGH_TOP10_EOA",
+          "RUG_SOL_MINTABLE"
+        ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 64682.49400189263,
+        "effective_liquidity_usd": 26940.962494461794,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": null,
-        "unlocked_eoa_top10_pct": null,
+        "top10_holder_pct": 69.73,
+        "unlocked_eoa_top10_pct": {
+          "unlocked_eoa_top10_pct": 69.73,
+          "raw_top10_pct": 69.73,
+          "total_holders_evaluated": 10,
+          "eoa_top10_count": 10,
+          "excluded_locked": 0,
+          "excluded_contract": 0,
+          "excluded_exchange_or_burn": 0
+        },
         "solana_proxy_note": "Solana top10 uses unlocked_eoa_top10_pct proxy; requires prospective calibration",
         "lp_holders_count": 0,
         "lp_locked_pct": null,
-        "web3_holders": 2760,
+        "web3_holders": 2761,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
-        "is_complete": false,
+        "is_complete": true,
         "required_fields_present": 8,
         "required_fields_total": 8,
-        "required_missing_fields": [
-          "goplus.security"
-        ],
+        "required_missing_fields": [],
         "optional_missing_fields": [
           "web3.devHoldingPercent",
           "narrative"
         ],
         "missing_evidence": [
-          "dev_holding_pct",
-          "top_holders_concentration",
-          "contract_permission_risk",
-          "trading_restriction_risk"
+          "dev_holding_pct"
         ]
       }
     },
@@ -606,10 +611,10 @@
       "chain_family": "Base",
       "contract_address": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:19 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:04 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -621,27 +626,27 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 49.78,
+        "opportunity_score": 42.1,
         "data_confidence": 94.0
       },
       "risk": {
         "unified_level": "MEDIUM_RISK",
         "hard_reject": false,
-        "wash_level": "UNKNOWN",
+        "wash_level": "LOW_RISK",
         "concentration_level": "LOW_RISK",
         "rug_level": "MEDIUM_RISK",
-        "overall_check_coverage_pct": 77.78,
+        "overall_check_coverage_pct": 88.89,
         "risk_flags": [
           "RUG_LOW_LP_LOCKED"
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 2431037.858405137,
+        "effective_liquidity_usd": 2429710.070192395,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 98.8816,
+        "top10_holder_pct": 98.8804,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 15.1777,
-          "raw_top10_pct": 98.8816,
+          "unlocked_eoa_top10_pct": 15.1766,
+          "raw_top10_pct": 98.8804,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 7,
           "excluded_locked": 0,
@@ -651,7 +656,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 2,
         "lp_locked_pct": 0.0,
-        "web3_holders": 7974,
+        "web3_holders": 7996,
         "web3_dev_holding_pct": 0.0
       },
       "data_completeness": {
@@ -665,7 +670,6 @@
           "narrative"
         ],
         "missing_evidence": [
-          "ds_m5_imbalance",
           "trading_restriction_risk"
         ]
       }
@@ -677,10 +681,10 @@
       "chain_family": "Base",
       "contract_address": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:23 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:06 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -692,7 +696,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 45.72,
+        "opportunity_score": 42.3,
         "data_confidence": 87.0
       },
       "risk": {
@@ -708,12 +712,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 6531514.034848563,
+        "effective_liquidity_usd": 6210489.752808612,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 53.7126,
+        "top10_holder_pct": 53.8773,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 34.4287,
-          "raw_top10_pct": 53.7126,
+          "unlocked_eoa_top10_pct": 34.4364,
+          "raw_top10_pct": 53.8773,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 7,
           "excluded_locked": 0,
@@ -723,7 +727,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 10,
         "lp_locked_pct": 0.0,
-        "web3_holders": 44727,
+        "web3_holders": 44739,
         "web3_dev_holding_pct": 0.006438
       },
       "data_completeness": {
@@ -748,10 +752,10 @@
       "chain_family": "Base",
       "contract_address": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:28 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:09 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -763,7 +767,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 52.92,
+        "opportunity_score": 62.23,
         "data_confidence": 100.0
       },
       "risk": {
@@ -778,12 +782,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 1019149.2019152344,
+        "effective_liquidity_usd": 1053404.133449683,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 94.1308,
+        "top10_holder_pct": 94.1608,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 7.3078,
-          "raw_top10_pct": 94.1308,
+          "unlocked_eoa_top10_pct": 7.3378,
+          "raw_top10_pct": 94.1608,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 5,
           "excluded_locked": 0,
@@ -793,7 +797,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 10,
         "lp_locked_pct": 0.0,
-        "web3_holders": 17091,
+        "web3_holders": 17144,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -815,10 +819,10 @@
       "chain_family": "Base",
       "contract_address": "0x001aad84c21a5cd4d696c56d44866e9703c43f77",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:31 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:12 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -830,28 +834,28 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 28.8,
+        "opportunity_score": 27.96,
         "data_confidence": 100.0
       },
       "risk": {
         "unified_level": "MEDIUM_RISK",
         "hard_reject": false,
-        "wash_level": "LOW_RISK",
+        "wash_level": "UNKNOWN",
         "concentration_level": "LOW_RISK",
         "rug_level": "MEDIUM_RISK",
-        "overall_check_coverage_pct": 100.0,
+        "overall_check_coverage_pct": 88.89,
         "risk_flags": [
           "RUG_EVM_MINTABLE",
           "RUG_LOW_LP_LOCKED"
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 105426.38806219173,
+        "effective_liquidity_usd": 105915.45333253703,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 93.3766,
+        "top10_holder_pct": 93.2779,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 22.3163,
-          "raw_top10_pct": 93.3766,
+          "unlocked_eoa_top10_pct": 22.2176,
+          "raw_top10_pct": 93.2779,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 5,
           "excluded_locked": 0,
@@ -861,7 +865,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 2,
         "lp_locked_pct": 0.0,
-        "web3_holders": 2072,
+        "web3_holders": 2074,
         "web3_dev_holding_pct": 0.0
       },
       "data_completeness": {
@@ -872,7 +876,9 @@
         "optional_missing_fields": [
           "narrative"
         ],
-        "missing_evidence": []
+        "missing_evidence": [
+          "ds_m5_imbalance"
+        ]
       }
     },
     {
@@ -882,10 +888,10 @@
       "chain_family": "Ethereum",
       "contract_address": "0x5200f539478f58d9aea962095ba3b16b5e550e00",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:33 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:13 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -897,7 +903,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 31.24,
+        "opportunity_score": 28.86,
         "data_confidence": 95.0
       },
       "risk": {
@@ -906,13 +912,13 @@
         "wash_level": "UNKNOWN",
         "concentration_level": "LOW_RISK",
         "rug_level": "MEDIUM_RISK",
-        "overall_check_coverage_pct": 77.78,
+        "overall_check_coverage_pct": 88.89,
         "risk_flags": [
           "RUG_EVM_MINTABLE"
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 147623.18421878165,
+        "effective_liquidity_usd": 146693.26994739746,
         "liquidity_source": "binance_alpha.liquidity",
         "top10_holder_pct": 100.0,
         "unlocked_eoa_top10_pct": {
@@ -927,7 +933,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 0,
         "lp_locked_pct": null,
-        "web3_holders": 1236,
+        "web3_holders": 1245,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -942,8 +948,7 @@
           "narrative"
         ],
         "missing_evidence": [
-          "ds_m5_imbalance",
-          "kline_1h_churning"
+          "ds_m5_imbalance"
         ]
       }
     },
@@ -954,10 +959,10 @@
       "chain_family": "Ethereum",
       "contract_address": "0xe76c5b78f93909d34404e9eb4c1f19e7582a5de1",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:36 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:15 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -969,7 +974,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 40.9,
+        "opportunity_score": 40.77,
         "data_confidence": 94.0
       },
       "risk": {
@@ -985,12 +990,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 247632.53786058148,
+        "effective_liquidity_usd": 243773.15057082617,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 87.8484,
+        "top10_holder_pct": 87.6005,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 87.1223,
-          "raw_top10_pct": 87.8484,
+          "unlocked_eoa_top10_pct": 86.8744,
+          "raw_top10_pct": 87.6005,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 9,
           "excluded_locked": 0,
@@ -1000,7 +1005,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 1,
         "lp_locked_pct": 0.0,
-        "web3_holders": 183452,
+        "web3_holders": 183455,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -1027,10 +1032,10 @@
       "chain_family": "Ethereum",
       "contract_address": "0x3e76dd57e649a263a532cc9bcc58b32a065fb2a4",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": "2026-12-21 05:42:38 UTC",
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:17 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
@@ -1042,7 +1047,7 @@
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 33.13,
+        "opportunity_score": 33.14,
         "data_confidence": 100.0
       },
       "risk": {
@@ -1058,12 +1063,12 @@
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 285860.786769511,
+        "effective_liquidity_usd": 284140.85718049563,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": 70.5446,
+        "top10_holder_pct": 70.5681,
         "unlocked_eoa_top10_pct": {
-          "unlocked_eoa_top10_pct": 33.9472,
-          "raw_top10_pct": 70.5446,
+          "unlocked_eoa_top10_pct": 33.9599,
+          "raw_top10_pct": 70.5681,
           "total_holders_evaluated": 10,
           "eoa_top10_count": 7,
           "excluded_locked": 0,
@@ -1073,7 +1078,7 @@
         "solana_proxy_note": null,
         "lp_holders_count": 1,
         "lp_locked_pct": 0.0,
-        "web3_holders": 4354,
+        "web3_holders": 4363,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
@@ -1098,68 +1103,71 @@
       "chain_family": "Ethereum",
       "contract_address": "0x0b010000b7624eb9b3dfbc279673c76e9d29d5f7",
       "archive_mode": "PROSPECTIVE_RECORDED",
-      "observed_at_utc": "2026-12-21 05:41:55 UTC",
+      "observed_at_utc": "2026-12-21 17:55:42 UTC",
       "source_timestamps": {
-        "snapshot_fetched_at_utc": "2026-12-21 05:41:55 UTC",
-        "goplus_fetched_at_utc": null,
+        "snapshot_fetched_at_utc": "2026-12-21 17:55:42 UTC",
+        "goplus_fetched_at_utc": "2026-12-21 17:56:19 UTC",
         "kline_1h_latest_close_utc": null
       },
       "sources_used": {
         "alpha_token_list": "binance_alpha_v1",
         "klines_1h": "USDT",
         "dexscreener_pool": "OK",
-        "goplus_security": "API_ERROR",
+        "goplus_security": "OK",
         "web3_audit": "OK"
       },
       "scoring": {
         "score_status": "OK",
-        "opportunity_score": 37.81,
-        "data_confidence": 90.0
+        "opportunity_score": 37.77,
+        "data_confidence": 100.0
       },
       "risk": {
         "unified_level": "MEDIUM_RISK",
         "hard_reject": false,
         "wash_level": "UNKNOWN",
-        "concentration_level": "UNKNOWN",
+        "concentration_level": "LOW_RISK",
         "rug_level": "MEDIUM_RISK",
-        "overall_check_coverage_pct": 33.33,
+        "overall_check_coverage_pct": 88.89,
         "risk_flags": [
+          "RUG_EVM_MINTABLE",
+          "RUG_LOW_LP_LOCKED",
           "RUG_WEB3_AUDIT_MEDIUM_RISK"
         ]
       },
       "prospective_calibration_fields": {
-        "effective_liquidity_usd": 99927.97241949593,
+        "effective_liquidity_usd": 98261.11231755464,
         "liquidity_source": "binance_alpha.liquidity",
-        "top10_holder_pct": null,
-        "unlocked_eoa_top10_pct": null,
+        "top10_holder_pct": 56.0439,
+        "unlocked_eoa_top10_pct": {
+          "unlocked_eoa_top10_pct": 12.616,
+          "raw_top10_pct": 56.0439,
+          "total_holders_evaluated": 10,
+          "eoa_top10_count": 2,
+          "excluded_locked": 0,
+          "excluded_contract": 8,
+          "excluded_exchange_or_burn": 0
+        },
         "solana_proxy_note": null,
-        "lp_holders_count": 0,
-        "lp_locked_pct": null,
+        "lp_holders_count": 1,
+        "lp_locked_pct": 0.0,
         "web3_holders": 10079,
         "web3_dev_holding_pct": null
       },
       "data_completeness": {
-        "is_complete": false,
+        "is_complete": true,
         "required_fields_present": 8,
         "required_fields_total": 8,
-        "required_missing_fields": [
-          "goplus.security"
-        ],
+        "required_missing_fields": [],
         "optional_missing_fields": [
           "web3.devHoldingPercent",
           "narrative"
         ],
         "missing_evidence": [
-          "ds_m5_imbalance",
-          "kline_1h_churning",
-          "dev_holding_pct",
-          "top_holders_concentration",
-          "contract_permission_risk",
-          "trading_restriction_risk"
+          "ds_m5_imbalance"
         ]
       }
     }
   ],
   "failed_tokens": [],
-  "payload_hash": "39c273914256b66d881b88dbdd120214ed8e9e2d36202b2e16300d0eeab5ed62"
+  "payload_hash": "687458215da1af6ab3bdec93f246d9c0b5002cdd9592bedd2a93519d7b5cf9a1"
 }
