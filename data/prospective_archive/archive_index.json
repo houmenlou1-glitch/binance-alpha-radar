@@ -1,17 +1,27 @@
 {
   "schema_version": "2.6A-1.0",
-  "updated_at_utc": "2026-12-30 06:30:53 UTC",
+  "updated_at_utc": "2026-12-30 16:56:20 UTC",
   "last_run_status": "OK",
-  "last_run_id": "scan_20261230T063018Z_c4a8e5a4",
+  "last_run_id": "scan_20261230T165541Z_e1efffd1",
   "last_valid_snapshot_preserved": false,
   "latest_valid_snapshot": {
-    "run_id": "scan_20261230T063018Z_c4a8e5a4",
-    "observed_at_utc": "2026-12-30 06:30:18 UTC",
-    "payload_hash": "d89e134361afdb026ccf3440975543721d209b3d91201b8f84501966b09c9924",
+    "run_id": "scan_20261230T165541Z_e1efffd1",
+    "observed_at_utc": "2026-12-30 16:55:41 UTC",
+    "payload_hash": "ff1f81304d140e8d905386282a6e6e5af9283b8cb35918a09b30e2646dd144b7",
     "valid_count": 16
   },
-  "total_runs_indexed": 54,
+  "total_runs_indexed": 55,
   "recent_runs": [
+    {
+      "run_id": "scan_20261230T165541Z_e1efffd1",
+      "observed_at_utc": "2026-12-30 16:55:41 UTC",
+      "status": "OK",
+      "valid_count": 16,
+      "payload_hash": "ff1f81304d140e8d905386282a6e6e5af9283b8cb35918a09b30e2646dd144b7",
+      "snapshot_path": "snapshots/2026-12-30/scan_20261230T165541Z_e1efffd1.json",
+      "preserved_last_valid": false,
+      "error_reason": null
+    },
     {
       "run_id": "scan_20261230T063018Z_c4a8e5a4",
       "observed_at_utc": "2026-12-30 06:30:18 UTC",
